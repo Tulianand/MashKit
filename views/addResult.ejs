@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title><%= state === 'success' ? (category.label + ' Added') : (category.label + ' — ' + (state === 'blocked' ? 'Blocked' : 'Not Found')) %> — MashKit</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<%- include('partials/nav', { active: category.key }) %>
+<div style="max-width:600px; margin:60px auto; padding:0 24px; text-align:center;">
+
+<% if (state === 'success') { %>
+    <div style="background:white; border:1px solid #e0e0e8; border-radius:12px; padding:40px; box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+        <div style="font-size:3rem;">✅</div>
+        <h2 style="font-family:Rajdhani,sans-serif; font-size:1.8rem; color:#0d1117; margin:16px 0 8px;"><%= category.label %> Added!</h2>
+        <p style="color:#666; margin-bottom:8px;"><%= itemName %></p>
+        <% if (price != null) { %>
+        <p style="font-family:Rajdhani,sans-serif; font-size:1.4rem; color:#e63946; font-weight:700;">₹ <%= Number(price).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) %></p>
+        <% } %>
+        <% if (extraInfo) { %>
+        <p style="color:#999; font-size:0.85rem; margin-top:8px;"><%- extraInfo %></p>
+        <% } %>
+        <div style="margin-top:28px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+            <a href="<%= category.nextRoute %>" class="btn btn-primary"><%= category.nextLabel %></a>
+            <a href="/build.php" class="btn btn-dark">My Build</a>
+        </div>
+    </div>
+
+<% } else if (state === 'blocked') { %>
+    <div style="background:#fff5f5; border:2px solid #e63946; border-radius:12px; padding:40px;">
+        <div style="font-size:3rem;">🚫</div>
+        <h2 style="color:#c0392b; margin:16px 0 8px;"><%= blocked.heading %></h2>
+        <% blocked.lines.forEach(function(line) { %>
+        <p style="color:#666; margin-bottom:8px;"><%- line %></p>
+        <% }) %>
+        <div style="background:#fef2f2; border-radius:8px; padding:12px 16px; margin:12px 0 20px; font-size:0.88rem; color:#991b1b;">
+            <%- blocked.warning %>
+        </div>
+        <a href="<%= category.listRoute %>" class="btn btn-primary" style="display:inline-block;"><%= blocked.backLabel %></a>
+    </div>
+
+<% } else { %>
+    <div style="background:#fff5f5; border:1px solid #fcc; border-radius:12px; padding:40px;">
+        <div style="font-size:3rem;">❌</div>
+        <h2 style="color:#c0392b; margin:16px 0 8px;"><%= category.label %> Not Found</h2>
+        <p style="color:#666;"><%= itemName %> was not found in the database.</p>
+        <a href="<%= category.listRoute %>" class="btn btn-primary" style="margin-top:20px; display:inline-block;">← Back to <%= category.pluralLabel %></a>
+    </div>
+<% } %>
+
+</div>
+<%- include('partials/footer') %>
+</body>
+</html>

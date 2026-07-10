@@ -1,0 +1,23 @@
+{
+  "name": "MashKit-node",
+  "version": "1.0.0",
+  "description": "MashKit — a decision-support tool for PC building: real-time compatibility checks, budget-aware recommendations, and side-by-side part comparisons (Node.js/Express port of the original PHP app)",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": { "node": ">=18" }
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": ["pc-builder", "express", "mysql"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "mysql2": "^3.11.0"
+    
+  }
+}

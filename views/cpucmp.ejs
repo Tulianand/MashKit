@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare CPUs — MashKit</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<%- include('partials/nav', { active: 'cpu' }) %>
+<div class="page-header">
+    <h1>⚖ <span>Compare</span> CPUs</h1>
+</div>
+<div class="add-form">
+    <form action="/cpu_compare.php" method="get" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <label>CPU 1:</label>
+        <select name="cpu1" required style="padding:10px 14px; border-radius:8px; border:1px solid #ddd; font-family:inherit; min-width:240px;">
+            <option value="" disabled selected>Select a CPU...</option>
+            <% cpus.forEach(function(row) { %>
+            <option value="<%= row.name %>"><%= row.name %> — ₹<%= Number(row.price).toLocaleString('en-IN') %></option>
+            <% }) %>
+        </select>
+        <label>CPU 2:</label>
+        <select name="cpu2" required style="padding:10px 14px; border-radius:8px; border:1px solid #ddd; font-family:inherit; min-width:240px;">
+            <option value="" disabled selected>Select a CPU...</option>
+            <% cpus.forEach(function(row) { %>
+            <option value="<%= row.name %>"><%= row.name %> — ₹<%= Number(row.price).toLocaleString('en-IN') %></option>
+            <% }) %>
+        </select>
+        <input type="submit" value="⚖ Compare">
+    </form>
+</div>
+<%- include('partials/footer') %>
+</body>
+</html>

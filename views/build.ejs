@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your MashKit</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .live-msg {
+            font-size: 0.82rem;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            margin-top: 6px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            display: none;
+        }
+        .live-msg.show { display: block; }
+        .live-msg.ok   { background:#f0fdf4; color:#166534; border:1px solid #bbf7d0; }
+        .live-msg.warn { background:#fffbeb; color:#92400e; border:1px solid #fde68a; }
+        .live-msg.bad  { background:#fff5f5; color:#991b1b; border:1px solid #fecaca; }
+        .build-row { flex-wrap: wrap; }
+        .row-wrap { width: 100%; margin-bottom: 14px; }
+    </style>
+</head>
+<body>
+<%- include('partials/nav', { active: 'build' }) %>
+<div class="build-container">
+    <div class="build-title">Your PC Build</div>
+    <div style="font-size:0.85rem; color:#888; margin-bottom:20px; font-family:'Exo 2',sans-serif;">
+        💡 Pick components below — compatibility is checked live as you go.
+    </div>
+
+    <form action="/mainbuild.php" method="get">
+        <div class="row-wrap">
+            <div class="build-row">
+                <div class="build-label">CPU</div>
+                <select class="build-input" id="cpu-select" name="cpu" style="flex:1;">
+                    <option value="">-- Select CPU --</option>
+                    <% cpuOptions.forEach(function(row) { %>
+                    <option value="<%= row.name %>"><%= row.name %> — ₹<%= Number(row.price).toLocaleString('en-IN') %></option>
+                    <% }) %>
+                </select>
+                <input class="build-submit" type="submit" value="ADD">
+            </div>
+            <div id="cpu-msg" class="live-msg"></div>
+        </div>
+
+        <div class="row-wrap">
+            <div class="build-row">
+                <div class="build-label">Motherboard</div>
+                <select class="build-input" id="mb-select" name="mb" style="flex:1;">
+                    <option value="">-- Select Motherboard --</option>
+                    <% mbOptions.forEach(function(row) { %>
+                    <option value="<%= row.name %>"><%= row.name %> (<%= row.sockets %>) — ₹<%= Number(row.price).toLocaleString('en-IN') %></option>
+                    <% }) %>
+                </select>
+                <input class="build-submit" type="submit" value="ADD">
+            </div>
+            <div id="mb-msg" class="live-msg"></div>
+        </div>
+
+        <div class="row-wrap">
+            <div class="build-row">
+                <div class="build-label">GPU</div>
+                <select class="build-input" id="gpu-select" name="gpu" style="flex:1;">
+                    <option value="">-- Select GPU --</option>
+                    <% gpuOptions.forEach(function(row) { %>
+                    <option value="<%= row.name %>"><%= row.name %> — ₹<%= Number(row.price).toLocaleString('en-IN') %></option>
+                    <% }) %>
+                </select>
+                <input class="build-submit" type="submit" value="ADD">
+            </div>
+            <div id="gpu-msg" class="live-msg"></div>
+        </div>
+
+        <div class="row-wrap">
+            <div class="build-row">
+                <div class="build-label">RAM</div>
+                <select class="build-input" id="ram-select" name="ram" style="flex:1;">
+                    <option value="">-- Select RAM --</option>
+                    <% ramOptions.forEach(function(row) { %>
+                    <option value="<%= row.name %>"><%= row.name %> (<%= row.protocol %>) — ₹<%= Number(row.price).toLocaleString('en-IN') %></option>
+                    <% }) %>
+                </select>
+                <input class="build-submit" type="submit" value="ADD">
+            </div>
+            <div id="ram-msg" class="live-msg"></div>
+        </div>
+
+        <div class="row-wrap">
+            <div class="build-row">
+                <div class="build-label">SSD</div>
+                <select class="build-input" name="ssd" style="flex:1;">
+                    <option value="">-- Select SSD --</option>
+                    <% ssdOptions.forEach(function(row) { %>
+                    <option value="<%= row.name %>"><%= row.name %> (<%= row.storage %>) — ₹<%= Number(row.price).toLocaleString('en-IN') %></option>
+                    <% }) %>
+                </select>
+                <input class="build-submit" type="submit" value="ADD">
+            </div>
+        </div>
+
+        <div class="row-wrap">
+            <div class="build-row">
+                <div class="build-label">PSU</div>
+                <select class="build-input" id="psu-select" name="psu" style="flex:1;">
+                    <option value="">-- Select PSU --</option>
+                    <% psuOptions.forEach(function(row) { %>
+                    <option value="<%= row.name %>"><%= row.name %> (<%= row.power %>) — ₹<%= Number(row.price).toLocaleString('en-IN') %></option>
+                    <% }) %>
+                </select>
+                <input class="build-submit" type="submit" value="ADD">
+            </div>
+            <div id="psu-msg" class="live-msg"></div>
+        </div>
+
+        <div class="row-wrap">
+            <div class="build-row">
+                <div class="build-label">Case</div>
+                <select class="build-input" name="case" style="flex:1;">
+                    <option value="">-- Select Case --</option>
+                    <% caseOptions.forEach(function(row) { %>
+                    <option value="<%= row.name %>"><%= row.name %> (Max GPU <%= row.max_vc_length %>mm)</option>
+                    <% }) %>
+                </select>
+                <input class="build-submit" type="submit" value="ADD">
+            </div>
+        </div>
+
+        <div style="margin-top:20px; text-align:right;">
+            <input class="btn btn-primary" type="submit" value="⚡ SUBMIT FULL BUILD" style="font-size:1rem; padding:14px 32px;">
+        </div>
+    </form>
+
+    <div class="browse-btns">
+        <span style="font-family:'Rajdhani',sans-serif; font-weight:700; color:#999; font-size:0.85rem; letter-spacing:1px; text-transform:uppercase; align-self:center;">Browse:</span>
+        <a href="/CPU.php" class="browse-btn">CPUs</a>
+        <a href="/Motherboard.php" class="browse-btn">Motherboards</a>
+        <a href="/GPU.php" class="browse-btn">GPUs</a>
+        <a href="/RAM.php" class="browse-btn">RAM</a>
+        <a href="/ssd.php" class="browse-btn">SSD</a>
+        <a href="/psu.php" class="browse-btn">PSU</a>
+        <a href="/cases.php" class="browse-btn">Cases</a>
+    </div>
+</div>
+<%- include('partials/footer') %>
+
+<script>
+let state = { cpu: null, mb: null, ram: null, gpu: null, psu: null };
+
+function showMsg(id, type, text) {
+    const el = document.getElementById(id);
+    el.className = 'live-msg show ' + type;
+    el.innerText = text;
+}
+function hideMsg(id) {
+    document.getElementById(id).className = 'live-msg';
+}
+
+async function fetchData(type, name) {
+    if (!name) return null;
+    const res = await fetch('/live_check.php?type=' + type + '&name=' + encodeURIComponent(name));
+    return await res.json();
+}
+
+document.getElementById('cpu-select').addEventListener('change', async function() {
+    const name = this.value;
+    hideMsg('cpu-msg');
+    if (!name) { state.cpu = null; return; }
+    const data = await fetchData('cpu', name);
+    if (data.ok) {
+        state.cpu = data;
+        showMsg('cpu-msg', 'ok', '✅ Socket ' + data.socket + ' detected · TDP ' + data.tdp + 'W');
+        checkMB();
+        checkPSU();
+    }
+});
+
+document.getElementById('mb-select').addEventListener('change', async function() {
+    const name = this.value;
+    hideMsg('mb-msg');
+    if (!name) { state.mb = null; return; }
+    const data = await fetchData('mb', name);
+    if (data.ok) {
+        state.mb = data;
+        checkMB();
+        checkRAM();
+    }
+});
+
+function checkMB() {
+    if (!state.cpu || !state.mb) return;
+    if (state.cpu.socket === state.mb.socket) {
+        showMsg('mb-msg', 'ok', '✅ Compatible — both use ' + state.mb.socket);
+    } else {
+        showMsg('mb-msg', 'bad', '❌ Socket mismatch! CPU needs ' + state.cpu.socket + ', this board is ' + state.mb.socket + '. Won\'t boot.');
+    }
+}
+
+document.getElementById('ram-select').addEventListener('change', async function() {
+    const name = this.value;
+    hideMsg('ram-msg');
+    if (!name) { state.ram = null; return; }
+    const data = await fetchData('ram', name);
+    if (data.ok) {
+        state.ram = data;
+        checkRAM();
+    }
+});
+
+function checkRAM() {
+    if (!state.ram || !state.mb) return;
+    if (state.ram.protocol === state.mb.protocol) {
+        showMsg('ram-msg', 'ok', '✅ Compatible — both ' + state.ram.protocol);
+    } else {
+        showMsg('ram-msg', 'bad', '❌ RAM is ' + state.ram.protocol + ', motherboard supports ' + state.mb.protocol + ' only.');
+    }
+}
+
+document.getElementById('gpu-select').addEventListener('change', async function() {
+    const name = this.value;
+    hideMsg('gpu-msg');
+    if (!name) { state.gpu = null; return; }
+    const data = await fetchData('gpu', name);
+    if (data.ok) {
+        state.gpu = data;
+        showMsg('gpu-msg', 'ok', '✅ TDP ' + data.tdp + 'W');
+        checkPSU();
+    }
+});
+
+document.getElementById('psu-select').addEventListener('change', async function() {
+    const name = this.value;
+    hideMsg('psu-msg');
+    if (!name) { state.psu = null; return; }
+    const data = await fetchData('psu', name);
+    if (data.ok) {
+        state.psu = data;
+        checkPSU();
+    }
+});
+
+function checkPSU() {
+    if (!state.psu) return;
+    const cpuTdp = state.cpu ? state.cpu.tdp : 65;
+    const gpuTdp = state.gpu ? state.gpu.tdp : 0;
+    const required = Math.round((cpuTdp + gpuTdp) * 1.25);
+    const headroom = state.psu.power - required;
+
+    if (headroom >= 0) {
+        showMsg('psu-msg', 'ok', '✅ ' + state.psu.power + 'W is enough (' + required + 'W required, ' + headroom + 'W headroom)');
+    } else {
+        showMsg('psu-msg', 'bad', '❌ ' + state.psu.power + 'W is NOT enough! Needs ' + required + 'W (' + Math.abs(headroom) + 'W short)');
+    }
+}
+</script>
+</body>
+</html>

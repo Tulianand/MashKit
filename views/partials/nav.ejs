@@ -1,0 +1,23 @@
+<nav>
+    <a href="/" class="nav-logo">Mash<span>Kit</span></a>
+    <div class="nav-links">
+        <a href="/" class="<%= active === 'home' ? 'active' : '' %>">Home</a>
+        <a href="/build.php" class="<%= active === 'build' ? 'active' : '' %>">Build PC</a>
+        <div class="nav-dropdown">
+            <button class="nav-dropdown-btn <%= ['cpu','gpu','mb','ram','ssd','psu','case'].includes(active) ? 'active' : '' %>">
+                Parts <span class="caret">▾</span>
+            </button>
+            <div class="nav-dropdown-menu">
+                <a href="/CPU.php">CPUs</a>
+                <a href="/GPU.php">GPUs</a>
+                <a href="/Motherboard.php">Motherboards</a>
+                <a href="/RAM.php">RAM</a>
+                <a href="/ssd.php">SSDs</a>
+                <a href="/psu.php">PSUs</a>
+                <a href="/cases.php">Cases</a>
+            </div>
+        </div>
+        <a href="/recommend.php" class="<%= active === 'recommend' ? 'active' : '' %>">Recommender</a>
+        <a href="/comparebuilds.php" class="<%= active === 'compare' ? 'active' : '' %>">Compare</a>
+    </div>
+</nav>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPU Comparison — MashKit</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<%- include('partials/nav', { active: 'cpu' }) %>
+
+<div class="page-header">
+    <h1>⚖ <span>CPU</span> Comparison</h1>
+    <a href="/cpucmp.php" class="btn btn-outline">← Compare Again</a>
+</div>
+
+<div style="display: flex; gap: 32px; padding: 32px; flex-wrap: wrap; justify-content: center;">
+<% results.forEach(function(r) { %>
+    <% if (r.found) { %>
+    <div class="component-card" style="flex:1; min-width:280px; max-width:480px;">
+        <h2><%= r.row.name %></h2>
+        <table class="specs-table">
+            <tr><td>Release Date</td><td><%= r.row.date %></td></tr>
+            <tr><td>Cores</td><td><%= r.row.no_of_cores %></td></tr>
+            <tr><td>Threads</td><td><%= r.row.no_of_threads %></td></tr>
+            <tr><td>Fabrication</td><td><%= r.row.fabrication %> nm</td></tr>
+            <tr><td>Instruction Set</td><td><%= r.row.instruction_set %>-bit</td></tr>
+            <tr><td>Cache</td><td><%= r.row.cache_mb %> MB</td></tr>
+            <tr><td>Max TDP</td><td><%= r.row.max_tdp %> W</td></tr>
+            <tr><td>Base Frequency</td><td><%= r.row.base_frequency %> GHz</td></tr>
+            <tr><td>Max Frequency</td><td><%= r.row.max_frequency %> GHz</td></tr>
+            <tr><td class="price-cell">Price</td><td class="price-cell">₹ <%= Number(r.row.price).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) %></td></tr>
+        </table>
+    </div>
+    <% } else { %>
+    <div class="component-card" style="flex:1; min-width:280px;">
+        <p style="color:#999;">❌ CPU not found: <strong><%= r.name %></strong></p>
+    </div>
+    <% } %>
+<% }) %>
+</div>
+
+<%- include('partials/footer') %>
+
+</body>
+</html>

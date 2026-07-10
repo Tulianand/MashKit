@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Build Comparison — MashKit</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="nav-wrap"><%- include('partials/nav', { active: 'compare' }) %></div>
+
+<div class="page-header">
+    <h1>⚖ <span>Build</span> Comparison</h1>
+    <a href="/comparebuilds.php" class="btn btn-outline">← Compare Again</a>
+</div>
+
+<%
+function scoreColor(score) {
+    if (score >= 80) return '#1a9e5c';
+    if (score >= 60) return '#dc8b1c';
+    return '#e0433a';
+}
+function statusIcon(status) {
+    if (status === 'pass') return '✅';
+    if (status === 'fail') return '❌';
+    if (status === 'warn') return '⚠️';
+    return '⏳';
+}
+%>
+
+<div style="max-width:1100px; margin:24px auto; padding:0 24px; display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+    <% [build1, build2].forEach(function(b, idx) { %>
+    <div style="background:var(--panel); border:1px solid var(--border); border-radius:10px; overflow:hidden;">
+        <div style="background:var(--text); color:#fff; padding:16px 20px;">
+            <div style="font-family:var(--font-mono); font-size:0.72rem; letter-spacing:1.5px; text-transform:uppercase; opacity:0.7;">Build <%= idx + 1 %></div>
+            <div style="font-family:var(--font-display); font-size:1.6rem; font-weight:700; color:<%= scoreColor(b.compat.score) %>;">
+                <%= b.compat.score %><span style="font-size:0.9rem; color:#aaa;">/100</span>
+            </div>
+            <div style="font-family:var(--font-display); font-size:1.3rem; margin-top:6px;">₹ <%= Number(b.total).toLocaleString('en-IN') %></div>
+        </div>
+
+        <div style="padding:16px 20px;">
+            <% ['cpu','mb','gpu','ram','ssd','psu','case'].forEach(function(key) { %>
+                <% var comp = b.build[key]; %>
+                <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--panel-2); font-size:0.85rem;">
+                    <span style="color:var(--text-faint); text-transform:uppercase; font-family:var(--font-mono); font-size:0.7rem;"><%= key %></span>
+                    <span style="color:var(--text); font-weight:500;"><%= comp ? comp.name : '—' %></span>
+                </div>
+            <% }) %>
+        </div>
+
+        <div style="padding:16px 20px; border-top:1px solid var(--border);">
+            <div style="font-family:var(--font-mono); font-size:0.72rem; letter-spacing:1px; text-transform:uppercase; color:var(--text-faint); margin-bottom:10px;">Compatibility Checks</div>
+            <% b.compat.checks.forEach(function(check) { %>
+                <div style="margin-bottom:8px; font-size:0.82rem;">
+                    <div style="font-weight:600;"><%= statusIcon(check.status) %> <%= check.label %> <span style="color:var(--text-faint); font-weight:400;">(<%= check.points %>/<%= check.max %>)</span></div>
+                    <div style="color:var(--text-dim); font-size:0.78rem;"><%= check.detail %></div>
+                </div>
+            <% }) %>
+        </div>
+
+        <div style="padding:16px 20px; border-top:1px solid var(--border);">
+            <div style="font-family:var(--font-mono); font-size:0.72rem; letter-spacing:1px; text-transform:uppercase; color:var(--text-faint); margin-bottom:10px;">Performance</div>
+            <% Object.keys(b.perf).forEach(function(k) { %>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:0.8rem;">
+                    <span style="color:var(--text-dim);"><%= k %></span>
+                    <span style="font-weight:700; color:var(--indigo);"><%= b.perf[k] %></span>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+    <% }) %>
+</div>
+
+<div style="max-width:1100px; margin:0 auto 40px; padding:0 24px; text-align:center;">
+    <% if (build1.total !== build2.total) { %>
+        <p style="color:var(--text-dim);">
+            <strong>Build <%= build1.total < build2.total ? 1 : 2 %></strong> is
+            ₹<%= Math.abs(build1.total - build2.total).toLocaleString('en-IN') %> cheaper.
+            <strong>Build <%= build1.compat.score > build2.compat.score ? 1 : 2 %></strong> has the better compatibility score.
+        </p>
+    <% } %>
+</div>
+
+<%- include('partials/footer') %>
+</body>
+</html>

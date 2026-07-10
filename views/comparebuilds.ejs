@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare Builds — MashKit</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="nav-wrap"><%- include('partials/nav', { active: 'compare' }) %></div>
+
+<div class="page-header">
+    <h1>⚖ <span>Compare</span> Builds</h1>
+</div>
+
+<div style="max-width:1100px; margin:24px auto; padding:0 24px;">
+    <p style="color:var(--text-dim); margin-bottom:24px;">Pick two full builds — we'll compare total price, compatibility score, and performance side by side.</p>
+
+    <form action="/build_compare.php" method="get">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+            <% [1, 2].forEach(function(n) { %>
+            <div style="background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:20px;">
+                <h3 style="font-family:var(--font-display); margin:0 0 14px;">Build <%= n %></h3>
+
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <select name="cpu<%= n %>" class="build-input">
+                        <option value="">-- CPU --</option>
+                        <% cpuOptions.forEach(function(o) { %>
+                            <option value="<%= o.name %>"><%= o.name %> — ₹<%= Number(o.price).toLocaleString('en-IN') %></option>
+                        <% }) %>
+                    </select>
+                    <select name="mb<%= n %>" class="build-input">
+                        <option value="">-- Motherboard --</option>
+                        <% mbOptions.forEach(function(o) { %>
+                            <option value="<%= o.name %>"><%= o.name %> (<%= o.sockets %>) — ₹<%= Number(o.price).toLocaleString('en-IN') %></option>
+                        <% }) %>
+                    </select>
+                    <select name="gpu<%= n %>" class="build-input">
+                        <option value="">-- GPU --</option>
+                        <% gpuOptions.forEach(function(o) { %>
+                            <option value="<%= o.name %>"><%= o.name %> — ₹<%= Number(o.price).toLocaleString('en-IN') %></option>
+                        <% }) %>
+                    </select>
+                    <select name="ram<%= n %>" class="build-input">
+                        <option value="">-- RAM --</option>
+                        <% ramOptions.forEach(function(o) { %>
+                            <option value="<%= o.name %>"><%= o.name %> (<%= o.protocol %>) — ₹<%= Number(o.price).toLocaleString('en-IN') %></option>
+                        <% }) %>
+                    </select>
+                    <select name="ssd<%= n %>" class="build-input">
+                        <option value="">-- SSD --</option>
+                        <% ssdOptions.forEach(function(o) { %>
+                            <option value="<%= o.name %>"><%= o.name %> (<%= o.storage %>GB) — ₹<%= Number(o.price).toLocaleString('en-IN') %></option>
+                        <% }) %>
+                    </select>
+                    <select name="psu<%= n %>" class="build-input">
+                        <option value="">-- PSU --</option>
+                        <% psuOptions.forEach(function(o) { %>
+                            <option value="<%= o.name %>"><%= o.name %> (<%= o.power %>W) — ₹<%= Number(o.price).toLocaleString('en-IN') %></option>
+                        <% }) %>
+                    </select>
+                    <select name="case<%= n %>" class="build-input">
+                        <option value="">-- Case --</option>
+                        <% caseOptions.forEach(function(o) { %>
+                            <option value="<%= o.name %>"><%= o.name %> (Max GPU <%= o.max_vc_length %>mm)</option>
+                        <% }) %>
+                    </select>
+                </div>
+            </div>
+            <% }) %>
+        </div>
+
+        <div style="text-align:center; margin-top:28px;">
+            <input type="submit" value="⚖ Compare Builds" class="btn btn-primary" style="font-size:1rem; padding:14px 36px; cursor:pointer; border:none;">
+        </div>
+    </form>
+</div>
+
+<%- include('partials/footer') %>
+</body>
+</html>

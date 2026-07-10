@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= category.pluralLabel %> — MashKit</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<%- include('partials/nav', { active: category.key }) %>
+
+<div class="page-header">
+    <h1><%= category.icon %> <span><%= category.label %></span> Listings</h1>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <% if (category.key === 'cpu') { %>
+        <a href="/cpucmp.php" class="btn btn-outline">⚖ Compare CPUs</a>
+        <% } %>
+        <a href="/build.php" class="btn btn-primary">⚡ My Build</a>
+    </div>
+</div>
+
+<div class="add-form">
+    <label>Add to build:</label>
+    <form action="<%= category.addRoute %>" method="get" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <select name="<%= category.formField %>" required style="padding:10px 14px; border-radius:8px; border:1px solid #ddd; font-family:inherit; min-width:260px;">
+            <option value="" disabled selected>Select a <%= category.label %>...</option>
+            <% dropdownItems.forEach(function(row) { %>
+            <option value="<%= row.name %>"><%= category.dropdownLabel(row) %></option>
+            <% }) %>
+        </select>
+        <input type="submit" value="➕ Add <%= category.label %> to Build">
+    </form>
+</div>
+
+<div style="max-width:1180px; margin:20px auto 0; padding:0 48px; display:flex; gap:14px; flex-wrap:wrap; align-items:center;">
+    <input type="text" id="liveSearch" placeholder="🔍 Search <%= category.pluralLabel %>..."
+        style="flex:1; min-width:220px; padding:11px 16px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-family:var(--font-body);">
+    <select id="sortSelect" style="padding:11px 16px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-family:var(--font-body);">
+        <option value="price-asc">Price: Low → High</option>
+        <option value="price-desc">Price: High → Low</option>
+        <option value="name-asc">Name: A → Z</option>
+    </select>
+</div>
+
+<div id="cardContainer" style="padding: 32px 0;">
+<% if (rows.length > 0) { %>
+    <% rows.forEach(function(row) { %>
+    <div class="component-card fade-up">
+        <h2><%= row.name %></h2>
+        <table class="specs-table">
+            <% category.specRows.forEach(function(group) { %>
+            <tr>
+                <% group.forEach(function(field) { %>
+                <td><%= field.label %></td><td><%= field.value(row) %></td>
+                <% }) %>
+            </tr>
+            <% }) %>
+            <tr>
+                <td class="price-cell">Price</td><td class="price-cell">₹ <%= Number(row.price).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) %></td>
+                <td colspan="6"></td>
+            </tr>
+        </table>
+    </div>
+    <% }) %>
+<% } else { %>
+    <p style="padding:32px; color:#999;">No <%= category.pluralLabel %> found.</p>
+<% } %>
+</div>
+
+<%- include('partials/footer') %>
+
+<script>
+const searchInput = document.getElementById('liveSearch');
+const sortSelect = document.getElementById('sortSelect');
+const cardContainer = document.getElementById('cardContainer');
+
+function getPrice(card) {
+    const priceCell = card.querySelector('.price-cell');
+    if (!priceCell) return 0;
+    return parseFloat(priceCell.nextElementSibling.textContent.replace(/[^\d.]/g, '')) || 0;
+}
+function getName(card) {
+    return card.querySelector('h2')?.textContent.toLowerCase() || '';
+}
+
+function applyFilterAndSort() {
+    const cards = Array.from(cardContainer.querySelectorAll('.component-card'));
+    const query = searchInput.value.toLowerCase();
+
+    cards.forEach(card => {
+        card.style.display = getName(card).includes(query) ? '' : 'none';
+    });
+
+    const sortVal = sortSelect.value;
+    const visibleCards = cards.filter(c => c.style.display !== 'none');
+    visibleCards.sort((a, b) => {
+        if (sortVal === 'price-asc') return getPrice(a) - getPrice(b);
+        if (sortVal === 'price-desc') return getPrice(b) - getPrice(a);
+        if (sortVal === 'name-asc') return getName(a).localeCompare(getName(b));
+    });
+    visibleCards.forEach(card => cardContainer.appendChild(card));
+}
+
+searchInput.addEventListener('input', applyFilterAndSort);
+sortSelect.addEventListener('change', applyFilterAndSort);
+</script>
+</body>
+</html>
