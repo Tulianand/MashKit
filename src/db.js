@@ -14,7 +14,7 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME,
   port: process.env.DB_PORT ? Number(process.env.DB_PORT) : 3306,
   waitForConnections: true,
-  connectionLimit: 10,
+  connectionLimit: 3,
   queueLimit: 0,
   decimalNumbers: true, // return NUMERIC/DECIMAL columns as JS numbers, not strings
 });
