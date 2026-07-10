@@ -2,8 +2,8 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db');
-const { detectSocket, estimateGpuLength } = require('../services/socket');
-const { getBuild, checkCompatibility } = require('../services/compatibility');
+const { detectSocket, estimateGpuLength, cpuTier, gpuTier } = require('../services/socket');
+const { getBuild, checkCompatibility, storeBuildComponent } = require('../services/compatibility');
 const { computePerformanceScores } = require('../services/performanceScore');
 const { renderRadarChart } = require('../services/radarChart');
 
@@ -81,7 +81,21 @@ router.get('/mainbuild.php', async (req, res, next) => {
       SSD: req.query.ssd || '',
       PSU: req.query.psu || '',
     };
+    // Maps each form field to its table name AND its session build key
+    // (the key checkCompatibility() reads from req.session.build).
     const tableFor = { CPU: 'cpu', Motherboard: 'motherboard', GPU: 'gpu', RAM: 'ram', SSD: 'ssd', PSU: 'psu' };
+    const sessionKeyFor = { CPU: 'cpu', Motherboard: 'mb', GPU: 'gpu', RAM: 'ram', SSD: 'ssd', PSU: 'psu' };
+    // Extra columns each category needs so the compatibility engine has
+    // what it requires (socket, tdp, protocol, power, tier, etc.) — this
+    // is the same data addcpu.php/addmb.php/etc already gather.
+    const selectFor = {
+      CPU: 'PRICE AS price, MAX_TDP AS max_tdp',
+      Motherboard: 'PRICE AS price, SOCKETS AS sockets, M_PROTOCOL AS m_protocol',
+      GPU: 'PRICE AS price, TDP AS tdp',
+      RAM: 'PRICE AS price, PROTOCOL AS protocol',
+      SSD: 'PRICE AS price',
+      PSU: 'PRICE AS price, POWER AS power',
+    };
 
     let total = 0;
     const added = [];
@@ -89,13 +103,38 @@ router.get('/mainbuild.php', async (req, res, next) => {
 
     for (const [label, name] of Object.entries(inputs)) {
       if (!name) continue;
-      const [rows] = await pool.query(`SELECT PRICE AS price FROM ${tableFor[label]} WHERE NAME = ?`, [name]);
+      const [rows] = await pool.query(
+        `SELECT ${selectFor[label]} FROM ${tableFor[label]} WHERE NAME = ?`,
+        [name]
+      );
       if (rows.length > 0) {
-        const price = rows[0].price;
+        const row = rows[0];
+        const price = row.price;
         await pool.query(
           'INSERT INTO mybuild (NAME, PRICE) VALUES (?, ?) ON DUPLICATE KEY UPDATE PRICE = VALUES(PRICE)',
           [name, price]
         );
+
+        // Build the session-tracked component with the exact fields
+        // checkCompatibility() expects for that category.
+        let sessionData = { name, price };
+        if (label === 'CPU') {
+          sessionData.tdp = row.max_tdp;
+          sessionData.socket = detectSocket(name);
+          sessionData.tier = cpuTier(price);
+        } else if (label === 'Motherboard') {
+          sessionData.socket = row.sockets;
+          sessionData.m_protocol = row.m_protocol;
+        } else if (label === 'GPU') {
+          sessionData.tdp = row.tdp;
+          sessionData.tier = gpuTier(price);
+        } else if (label === 'RAM') {
+          sessionData.protocol = row.protocol;
+        } else if (label === 'PSU') {
+          sessionData.power = row.power;
+        }
+        storeBuildComponent(req, sessionKeyFor[label], sessionData);
+
         total += Number(price);
         added.push({ label, name, price });
       } else {
